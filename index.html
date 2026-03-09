@@ -1,0 +1,243 @@
+// BloodLink Portal - Admin Dashboard
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-app.js";
+import {
+  getAuth,
+  onAuthStateChanged,
+  signOut
+} from "https://www.gstatic.com/firebasejs/12.8.0/firebase-auth.js";
+import {
+  getDatabase,
+  ref,
+  onValue
+} from "https://www.gstatic.com/firebasejs/12.8.0/firebase-database.js";
+
+// Configure this with your admin email (set via environment variable or config file)
+const ADMIN_EMAIL = window.ADMIN_EMAIL || "admin@example.com";
+
+// Load from config.js - see public/config.example.js
+const firebaseConfig = window.firebaseConfig || {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_PROJECT.firebaseapp.com",
+  projectId: "YOUR_PROJECT",
+  storageBucket: "YOUR_PROJECT.appspot.com",
+  messagingSenderId: "YOUR_SENDER_ID",
+  appId: "YOUR_APP_ID",
+  databaseURL: "https://YOUR_PROJECT-default-rtdb.firebaseio.com"
+};
+
+function maskEmail(email) {
+  if (!email) return '';
+  const [local, domain] = email.split('@');
+  if (!domain) return email;
+  const visible = Math.min(2, local.length);
+  const maskedLocal = local.slice(0, visible) + '*'.repeat(Math.max(local.length - visible, 0));
+  return `${maskedLocal}@${domain}`;
+}
+
+let app, auth, db;
+let currentUser = null;
+let adminUnsubscribe = null;
+let cachedRows = [];
+
+const qs = (sel) => document.querySelector(sel);
+const qsa = (sel) => Array.from(document.querySelectorAll(sel));
+const ADMIN_EMAIL_LC = ADMIN_EMAIL.toLowerCase();
+
+const isAdminUser = (user) => !!(user && user.email && user.email.toLowerCase() === ADMIN_EMAIL_LC);
+
+function initFirebase() {
+  app = initializeApp(firebaseConfig);
+  auth = getAuth(app);
+  db = getDatabase(app);
+}
+
+function showMessage(el, msg, tone = 'muted') {
+  el.textContent = msg;
+  el.className = `toast ${tone}`;
+}
+
+function renderTable(rows) {
+  const tbody = qs('#donor-table-body');
+  tbody.innerHTML = '';
+  rows.forEach(r => {
+    const tr = document.createElement('tr');
+    const active = r.activeUntil && new Date(r.activeUntil) > new Date();
+    tr.innerHTML = `
+      <td>${r.username || ''}</td>
+      <td>${maskEmail(r.email) || ''}</td>
+      <td>${r.bloodGroup || ''}</td>
+      <td>${r.age || ''}</td>
+      <td>${r.bmi || ''}</td>
+      <td>${r.willing ? 'Yes' : 'No'}</td>
+      <td>${active ? 'Active' : 'Passive'}</td>
+      <td>${r.activeUntil ? new Date(r.activeUntil).toLocaleDateString() : '-'}</td>
+      <td><button class="ghost view-btn" data-id="${r.id}">View</button></td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function applyFilters(allRows) {
+  const status = qs('#filter-status').value;
+  const blood = qs('#filter-blood').value;
+  const search = qs('#filter-search').value.toLowerCase();
+  return allRows.filter(r => {
+    const active = r.activeUntil && new Date(r.activeUntil) > new Date();
+    const statusOk = status === 'all' || (status === 'active' ? active : !active);
+    const bloodOk = blood === 'all' || r.bloodGroup === blood;
+    // Search across all user fields: username, email, blood group, age, BMI
+    const searchOk = !search || 
+      (r.username || '').toLowerCase().includes(search) ||
+      (r.email || '').toLowerCase().includes(search) ||
+      (r.bloodGroup || '').toLowerCase().includes(search) ||
+      (r.age ? r.age.toString() : '').includes(search) ||
+      (r.bmi || '').toString().toLowerCase().includes(search);
+    return statusOk && bloodOk && searchOk;
+  });
+}
+
+function updateStats(rows) {
+  const activeCount = rows.filter(r => r.activeUntil && new Date(r.activeUntil) > new Date()).length;
+  qs('#stat-total').textContent = rows.length;
+  qs('#stat-active').textContent = activeCount;
+  qs('#stat-passive').textContent = Math.max(rows.length - activeCount, 0);
+}
+
+function togglePanels(user) {
+  const isLogged = !!user;
+  const isAdmin = isAdminUser(user);
+  if (!isLogged) {
+    qs('#signout-btn').hidden = true;
+    qs('#user-email').textContent = '';
+    // Wait for auth to resolve; don't redirect yet
+    return;
+  }
+  if (!isAdmin) {
+    qs('#signout-btn').hidden = true;
+    qs('#user-email').textContent = '';
+    sessionStorage.removeItem('adminAuth');
+    showMessage(qs('#admin-message'), 'Access denied. Admin credentials required.', 'error');
+    setTimeout(() => window.location.href = 'portal.html', 1500);
+    return;
+  }
+  qs('#signout-btn').hidden = false;
+  qs('#user-email').textContent = user.email;
+}
+
+function setupListeners() {
+  qs('#signout-btn')?.addEventListener('click', async () => {
+    // Hide UI instantly so logout state is clear
+    qs('#signout-btn').hidden = true;
+    qs('#user-email').textContent = '';
+    sessionStorage.removeItem('adminAuth');
+    await signOut(auth);
+    window.location.href = 'portal.html';
+  });
+
+  ['filter-status', 'filter-blood', 'filter-search'].forEach(id => {
+    qs(`#${id}`)?.addEventListener('input', () => {
+      if (isAdminUser(currentUser)) {
+        const filtered = applyFilters(cachedRows);
+        renderTable(filtered);
+        updateStats(cachedRows);
+      }
+    });
+  });
+
+  // View donor details via table button
+  qs('#donor-table-body')?.addEventListener('click', (e) => {
+    const btn = e.target.closest('.view-btn');
+    if (!btn) return;
+    const id = btn.dataset.id;
+    const row = cachedRows.find(r => r.id === id);
+    if (row) showDonorDetail(row);
+  });
+
+  // Close donor detail panel
+  qs('#close-detail')?.addEventListener('click', () => {
+    qs('#donor-detail-panel').hidden = true;
+  });
+
+  // Matcher controls
+  ['match-blood', 'match-active', 'match-willing'].forEach(id => {
+    qs(`#${id}`)?.addEventListener('input', () => {
+      if (isAdminUser(currentUser)) updateMatcher(cachedRows);
+    });
+  });
+}
+
+function startAuthListener() {
+  onAuthStateChanged(auth, async (user) => {
+    currentUser = user;
+    togglePanels(user);
+    if (!isAdminUser(user)) return;
+    
+    // Live updates for admin
+    if (adminUnsubscribe) adminUnsubscribe();
+    const donorsRef = ref(db, 'donors');
+    adminUnsubscribe = onValue(donorsRef, (snap) => {
+      const data = snap.exists() ? snap.val() : {};
+      const rows = Object.entries(data).map(([id, val]) => ({ id, ...val }));
+      cachedRows = rows;
+      const filtered = applyFilters(rows);
+      updateStats(rows);
+      renderTable(filtered);
+      updateMatcher(rows);
+    }, (err) => {
+      showMessage(qs('#admin-message'), err.message, 'error');
+    });
+  });
+}
+
+function showDonorDetail(r) {
+  qs('#detail-username').textContent = r.username || '';
+  qs('#detail-email').textContent = r.email || '';
+  qs('#detail-blood').textContent = r.bloodGroup || '';
+  qs('#detail-age').textContent = r.age ?? '';
+  qs('#detail-weight').textContent = r.weight ?? '';
+  qs('#detail-height').textContent = r.height ?? '';
+  qs('#detail-bmi').textContent = r.bmi ?? '';
+  const active = r.activeUntil && new Date(r.activeUntil) > new Date();
+  qs('#detail-willing').textContent = r.willing ? 'Yes' : 'No';
+  qs('#detail-activeUntil').textContent = r.activeUntil ? new Date(r.activeUntil).toLocaleString() : '-';
+  qs('#detail-health').textContent = r.healthIssues || '';
+  qs('#detail-allergies').textContent = r.allergies || '';
+  qs('#donor-detail-panel').hidden = false;
+}
+
+function updateMatcher(rows) {
+  const blood = qs('#match-blood')?.value || '';
+  const activeOnly = !!qs('#match-active')?.checked;
+  const willingOnly = !!qs('#match-willing')?.checked;
+  const tbody = qs('#match-table-body');
+  if (!tbody) return;
+  const filtered = rows.filter(r => {
+    const active = r.activeUntil && new Date(r.activeUntil) > new Date();
+    const bloodOk = blood ? r.bloodGroup === blood : true;
+    const activeOk = activeOnly ? active : true;
+    const willingOk = willingOnly ? !!r.willing : true;
+    return bloodOk && activeOk && willingOk;
+  });
+  tbody.innerHTML = '';
+  filtered.forEach(r => {
+    const tr = document.createElement('tr');
+    const active = r.activeUntil && new Date(r.activeUntil) > new Date();
+    tr.innerHTML = `
+      <td>${maskEmail(r.email) || ''}</td>
+      <td>${r.username || ''}</td>
+      <td>${r.bloodGroup || ''}</td>
+      <td>${r.age || ''}</td>
+      <td>${r.bmi || ''}</td>
+      <td>${active ? 'Active' : 'Passive'}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function bootstrap() {
+  initFirebase();
+  setupListeners();
+  startAuthListener();
+}
+
+document.addEventListener('DOMContentLoaded', bootstrap);

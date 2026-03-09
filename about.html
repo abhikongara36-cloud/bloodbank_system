@@ -1,0 +1,47 @@
+TODO - BloodLink Portal (Open Source)
+=====================================
+
+## Critical (before sharing)
+- [ ] Create `public/config.js` from `config.example.js` with your Firebase config and `window.ADMIN_EMAIL`.
+- [ ] Set Realtime Database rules and publish:
+```
+{
+  "rules": {
+    "donors": {
+      ".read": true,
+      "$uid": { ".write": "auth != null && auth.uid == $uid" }
+    },
+    "meta": {
+      ".read": "auth != null && auth.token.email == 'YOUR_ADMIN_EMAIL'",
+      ".write": "auth != null && auth.token.email == 'YOUR_ADMIN_EMAIL'"
+    }
+  }
+}
+```
+  Replace `YOUR_ADMIN_EMAIL`.
+- [ ] Redeploy hosting after adding `config.js` (`firebase deploy --only hosting`).
+- [ ] Remove any leftover secrets or test credentials from files and Firebase Console.
+
+## Verification checklist
+- [ ] Register a new user (no permission denied).
+- [ ] Duplicate username/mobile blocked.
+- [ ] Profile save works; Activate sets 7-day window.
+- [ ] Admin login works with the configured admin email; dashboard shows donors.
+- [ ] Request matcher lists active & willing donors; contact button reveals mobile.
+
+## Enhancements (optional)
+- [ ] Require email verification (Auth settings) and hide donors until verified.
+- [ ] Add password reset link.
+- [ ] Add rate limiting / basic throttling on registration and profile save.
+- [ ] Export donors as CSV from admin dashboard.
+- [ ] Add per-donor activity log (last updated, last active toggle).
+- [ ] Improve mobile UX for tables (stacked rows or swipe-to-scroll).
+
+## Monitoring
+- [ ] Watch Firebase Usage (RTDB + Hosting) weekly.
+- [ ] Monitor Auth signups for abuse; enable reCAPTCHA if needed.
+- [ ] Spot-check RTDB data integrity (donors path) monthly.
+
+## Backup & Recovery
+- [ ] Set a periodic RTDB export (manual or scripted). 
+- [ ] Document admin account recovery and secondary admin process.

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BloodLink Portal - Admin Login</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="admin.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">BloodLink Portal</div>
+    <nav class="nav">
+      <a href="home.html">Home</a>
+      <a href="about.html">About</a>
+    </nav>
+    <div class="user-actions"></div>
+  </header>
+
+  <main class="container">
+    <section class="layout container">
+      <section class="panel" style="max-width: 480px; margin: 40px auto;">
+        <div class="panel-head">
+          <h2>\ud83d\udd12 Admin Access</h2>
+          <p class="muted">Authorized administrators only. Sign in with your admin credentials.</p>
+        </div>
+        <div class="info-note">
+          <h4>Administrator Privileges</h4>
+          <ul>
+            <li>View all registered donor profiles</li>
+            <li>Real-time tracking of active donors</li>
+            <li>Advanced filtering by blood group and status</li>
+            <li>Search donors by email</li>
+            <li>Monitor donation readiness metrics</li>
+          </ul>
+        </div>
+        <form id="admin-login-form" class="form">
+          <label>Admin Email<input type="email" id="admin-email" required autocomplete="email" placeholder="admin@example.com" /></label>
+          <label>Password
+            <div class="password-field">
+              <input type="password" id="admin-password" required autocomplete="current-password" minlength="6" />
+              <button type="button" class="toggle-password" data-target="admin-password" aria-label="Toggle password visibility">
+                <span class="eye-icon">\ud83d\udc41\ufe0f</span>
+              </button>
+            </div>
+          </label>
+          <button type="submit" class="primary">Sign In as Admin</button>
+        </form>
+        <div id="admin-login-message" class="toast" role="status" aria-live="polite"></div>
+        <p class="muted note" style="margin-top: 16px;">Not an admin? <a href="portal.html">Go to donor portal</a></p>
+      </section>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span class="muted">BloodLink • Community blood donation portal</span>
+  </footer>
+
+  <script type="module" src="admin-login.js"></script>
+</body>
+</html>

@@ -1,0 +1,3 @@
+# Blood-Management-System
+BloodLink is a free, open-source blood bank management system built with Firebase. It enables donors to register, manage profiles, and connect for blood donations. Features include donor registration, 7-day active status, blood type matching, admin dashboard, and secure Firebase authentication.
+demo:https://bloodlink-e4fc7.web.app

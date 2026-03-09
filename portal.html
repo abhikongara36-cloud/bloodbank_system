@@ -1,0 +1,21 @@
+// Firebase Configuration
+// Copy this file to config.js and fill in your Firebase project credentials
+// DO NOT commit config.js to version control
+
+const firebaseConfig = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_PROJECT.firebaseapp.com",
+  databaseURL: "https://YOUR_PROJECT-default-rtdb.firebaseio.com",
+  projectId: "YOUR_PROJECT",
+  storageBucket: "YOUR_PROJECT.appspot.com",
+  messagingSenderId: "YOUR_SENDER_ID",
+  appId: "YOUR_APP_ID"
+};
+
+// Admin email - set this to your admin email
+window.ADMIN_EMAIL = "admin@example.com";
+
+// Initialize Firebase (do not modify)
+if (typeof initializeApp !== 'undefined') {
+  const app = initializeApp(firebaseConfig);
+}

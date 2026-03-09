@@ -1,0 +1,191 @@
+# BloodLink - Community Blood Donation Portal
+
+A free, open-source blood bank management system built with Firebase. Helps donors register, manage profiles, and find each other for blood donations.
+
+## Features
+
+✅ **Donor Registration & Profiles**
+- Register with username, email, mobile, and password
+- Store blood type, age, weight, height, BMI
+- Track health issues and allergies
+- Mark willingness to donate
+
+✅ **7-Day Active Status**
+- Donors can mark themselves "active" for a 7-day window
+- Only active & willing donors appear in search
+
+✅ **Blood Request Matching**
+- Search for available donors by blood type
+- View willing donors in real-time
+- Contact donors directly via mobile number
+
+✅ **Admin Dashboard**
+- Monitor all registered donors
+- Filter by status, blood type, and search fields
+- View detailed donor information
+- Track active vs. passive donors
+
+✅ **Security & Privacy**
+- Firebase Authentication (Email/Password)
+- Database rules restrict unauthorized access
+- Admin-only dashboard access
+- Masked emails in table views
+
+✅ **Free Hosting**
+- Firebase Hosting with CDN
+- Always up-to-date with live deployment
+
+## Tech Stack
+
+- **Frontend:** HTML5, CSS3, Vanilla JavaScript
+- **Backend:** Firebase (Auth + Realtime Database)
+- **Hosting:** Firebase Hosting
+- **Database:** JSON-based (Realtime Database)
+
+## Quick Start (5 minutes)
+
+1) **Create Firebase project**
+   - Enable: Authentication (Email/Password), Realtime Database (start in test mode), Hosting.
+
+2) **Get config**
+   - In Firebase Console → Project Settings → General → Your apps (Web) → copy config.
+
+3) **Add config locally**
+   - Copy `public/config.example.js` → `public/config.js`.
+   - Paste your Firebase config values.
+   - Set your admin email: `window.ADMIN_EMAIL = "your-admin@example.com";`.
+
+4) **Set Realtime Database rules** (Firebase Console → Realtime Database → Rules):
+   ```json
+   {
+     "rules": {
+       "donors": {
+         ".read": true,
+         "$uid": {
+           ".write": "auth != null && auth.uid == $uid"
+         }
+       },
+       "meta": {
+         ".read": "auth != null && auth.token.email == 'YOUR_ADMIN_EMAIL'",
+         ".write": "auth != null && auth.token.email == 'YOUR_ADMIN_EMAIL'"
+       }
+     }
+   }
+   ```
+   Replace `YOUR_ADMIN_EMAIL` and click **Publish**.
+
+5) **Deploy**
+   ```bash
+   npm install -g firebase-tools
+   firebase login
+   firebase init hosting   # choose existing project, set public/ as folder
+   firebase deploy --only hosting
+   ```
+
+6) **Verify**
+   - Registration succeeds (no permission denied).
+   - Duplicate username/mobile prevented.
+   - Donor profile saves and 7-day Activate works.
+   - Admin login works with your admin email and loads dashboard.
+   - Request matcher lists active & willing donors.
+
+## Usage
+
+### As a Donor
+
+1. Go to Portal tab
+2. Click "Register" and fill your details
+3. Complete your blood donor profile
+4. Mark "Willing to donate" if interested
+5. Click "Activate" to appear in searches for 7 days
+6. Check "Request Blood" tab to find and contact other donors
+
+### As an Admin
+
+1. Login with your admin email
+2. Click "Admin" in navigation
+3. View all donors and filter them
+4. Click "View" on any donor to see full details
+5. Use "Request Matcher" to find donors by blood type
+
+## Database Structure
+
+```
+donors/
+  {userId}/
+    email: string
+    username: string
+    mobile: string
+    bloodGroup: string
+    age: number
+    weight: number (kg)
+    height: number (cm)
+    bmi: number
+    healthIssues: string
+    allergies: string
+    willing: boolean
+    activeUntil: ISO date string
+    updatedAt: timestamp
+```
+
+## File Structure
+
+```
+public/
+  ├── home.html           # Landing page
+  ├── portal.html         # Donor portal
+  ├── portal.js           # Donor logic
+  ├── admin.html          # Admin dashboard
+  ├── admin.js            # Admin logic
+  ├── admin-login.html    # Admin login
+  ├── admin-login.js      # Admin auth
+  ├── about.html          # About page
+  ├── styles.css          # Base styles
+  ├── admin.css           # Admin theme
+  ├── config.example.js   # Config template
+  └── index.html          # Redirect to home
+```
+
+## Configuration
+
+- App config lives in `public/config.js` (ignored by git). Use `public/config.example.js` as a template.
+- Admin email is read from `window.ADMIN_EMAIL` (no hardcoded secrets in repo).
+- Keep `config.js` private; never commit it.
+
+See [SETUP_GUIDE.md](SETUP_GUIDE.md) for full details.
+
+## Troubleshooting
+
+### Registration fails: "Permission denied"
+- Check database rules have `.read: true` for donors path
+- Click "Publish" after updating rules
+- Clear browser cache and refresh
+
+### Can't login as admin
+- Verify admin email matches your Firebase account
+- Check database rules allow your admin email
+
+### Data not appearing
+- Check browser console for errors (F12 → Console)
+- Verify Firebase config in `public/config.js`
+
+## Contributing
+
+1. Fork this repository
+2. Create your feature branch
+3. Commit your changes
+4. Push to the branch
+5. Open a Pull Request
+
+## License
+
+MIT License - free to use for personal and commercial projects
+
+## Disclaimer
+
+This is an educational project. For production medical use, additional compliance may be required.
+
+---
+
+Built for the community ❤️
+

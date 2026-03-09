@@ -1,0 +1,123 @@
+# Blood Bank Management System - Setup Guide
+
+## Prerequisites
+- Firebase account (https://firebase.google.com)
+- Node.js and npm installed
+- Git
+
+## Setup Steps
+
+### 1) Create Firebase Project (Console)
+- Go to [Firebase Console](https://console.firebase.google.com) → Add project
+- Enable services: Authentication (Email/Password), Realtime Database (start in test mode), Hosting
+
+### 2) Get Firebase Config
+- Console → Project Settings → General → Your apps (Web `</>`) → copy config object
+- Copy `public/config.example.js` → `public/config.js`
+- Paste your config into `config.js`
+
+### 3) Set Admin Email
+In `public/config.js`:
+```javascript
+window.ADMIN_EMAIL = "your-admin@example.com";
+```
+
+### 4) Configure Realtime Database Rules
+Console → Realtime Database → Rules:
+```json
+{
+  "rules": {
+    "donors": {
+      ".read": true,
+      "$uid": {
+        ".write": "auth != null && auth.uid == $uid"
+      }
+    },
+    "meta": {
+      ".read": "auth != null && auth.token.email == 'YOUR_ADMIN_EMAIL'",
+      ".write": "auth != null && auth.token.email == 'YOUR_ADMIN_EMAIL'"
+    }
+  }
+}
+```
+Replace `YOUR_ADMIN_EMAIL` and **Publish**.
+
+### 5) Deploy to Firebase Hosting
+```bash
+npm install -g firebase-tools
+firebase login
+firebase init hosting   # choose existing project, set "public" as folder
+firebase deploy --only hosting
+```
+
+### 6) Verify
+- Register a new user (no permission denied)
+- Duplicate username/mobile blocked
+- Profile save works; Activate sets 7-day window
+- Admin login with your admin email opens dashboard
+- Request matcher shows active & willing donors
+
+## Features
+
+### Donor Portal
+- Register with username, email, mobile, and password
+- Manage blood donation profile (blood group, age, weight, height, BMI)
+- Mark health issues, allergies, willingness to donate
+- Set 7-day active status
+- Search and contact willing donors
+
+### Admin Dashboard
+- View all registered donors
+- Filter by status (active/passive), blood type, search
+- View detailed donor information
+- Monitor donation availability
+
+### Security
+- Firebase Authentication with Email/Password
+- Database rules restrict data access
+- Admin-only dashboard access
+- Secure session management
+
+## Database Structure
+
+```
+donors/
+  {uid}/
+    email: string
+    username: string
+    mobile: string
+    bloodGroup: string
+    age: number
+    weight: number
+    height: number
+    bmi: number
+    healthIssues: string
+    allergies: string
+    willing: boolean
+    activeUntil: ISO date string
+    updatedAt: timestamp
+```
+
+## Troubleshooting
+
+### Registration fails with "Permission denied"
+- Check RTDB rules have `.read: true` for donors
+- Ensure rules are published
+
+### Can't access admin dashboard
+- Verify admin email in `config.js` matches your login email
+- Check database rules allow admin email access
+
+### Data not syncing
+- Clear browser cache (Ctrl+Shift+R)
+- Check browser console for errors
+- Verify Firebase config is correct
+
+## Open Source
+This project is open source. Feel free to:
+- Fork and customize
+- Report issues
+- Submit pull requests
+
+## License
+MIT

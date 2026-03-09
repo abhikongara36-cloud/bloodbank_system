@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BloodLink Portal - Admin Dashboard</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="admin.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">BloodLink Portal</div>
+    <nav class="nav">
+      <a href="home.html">Home</a>
+      <a href="admin.html" class="active">Dashboard</a>
+    </nav>
+    <div class="user-actions">
+      <span id="user-email" class="muted"></span>
+      <button id="signout-btn" class="ghost" aria-label="Sign out" hidden>Sign Out</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="layout container">
+      <section class="panel" id="admin-panel">
+        <div class="panel-head">
+          <h2>Admin Dashboard</h2>
+          <p class="muted">Monitor donors, activity, and eligibility.</p>
+        </div>
+        <div class="stats">
+          <div class="stat">
+            <div class="label">Total Donors</div>
+            <div class="value" id="stat-total">0</div>
+          </div>
+          <div class="stat">
+            <div class="label">Active (7d)</div>
+            <div class="value" id="stat-active">0</div>
+          </div>
+          <div class="stat">
+            <div class="label">Passive</div>
+            <div class="value" id="stat-passive">0</div>
+          </div>
+        </div>
+        <div class="filters">
+          <label>Status
+            <select id="filter-status">
+              <option value="all">All</option>
+              <option value="active">Active</option>
+              <option value="passive">Passive</option>
+            </select>
+          </label>
+          <label>Blood Group
+            <select id="filter-blood">
+              <option value="all">All</option>
+              <option>A+</option><option>A-</option>
+              <option>B+</option><option>B-</option>
+              <option>AB+</option><option>AB-</option>
+              <option>O+</option><option>O-</option>
+            </select>
+          </label>
+          <input type="search" id="filter-search" placeholder="Search username, email, blood type, age, BMI..." />
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Username</th>
+                <th>Email (masked)</th>
+                <th>Blood</th>
+                <th>Age</th>
+                <th>BMI</th>
+                <th>Willing</th>
+                <th>Status</th>
+                <th>Active Until</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="donor-table-body"></tbody>
+          </table>
+        </div>
+        <div id="admin-message" class="toast" role="status" aria-live="polite"></div>
+      </section>
+
+      <!-- Donor detail panel -->
+      <section class="panel" id="donor-detail-panel" hidden>
+        <div class="panel-head">
+          <h2>Donor Details</h2>
+          <p class="muted">Full profile overview</p>
+        </div>
+        <div class="form grid">
+          <label>Username <span id="detail-username" class="muted"></span></label>
+          <label>Email <span id="detail-email" class="muted"></span></label>
+          <label>Blood Group <span id="detail-blood" class="muted"></span></label>
+          <label>Age <span id="detail-age" class="muted"></span></label>
+          <label>Weight (kg) <span id="detail-weight" class="muted"></span></label>
+          <label>Height (cm) <span id="detail-height" class="muted"></span></label>
+          <label>BMI <span id="detail-bmi" class="muted"></span></label>
+          <label>Willing <span id="detail-willing" class="muted"></span></label>
+          <label>Active Until <span id="detail-activeUntil" class="muted"></span></label>
+          <label>Health Issues <span id="detail-health" class="muted"></span></label>
+          <label>Allergies <span id="detail-allergies" class="muted"></span></label>
+        </div>
+        <div class="actions">
+          <button id="close-detail" class="ghost">Close</button>
+        </div>
+      </section>
+
+      <!-- Request matcher panel -->
+      <section class="panel" id="match-panel">
+        <div class="panel-head">
+          <h2>Request Matcher</h2>
+          <p class="muted">Find donors by requested blood group</p>
+        </div>
+        <div class="filters">
+          <label>Requested Blood Group
+            <select id="match-blood">
+              <option value="">Select</option>
+              <option>A+</option><option>A-</option>
+              <option>B+</option><option>B-</option>
+              <option>AB+</option><option>AB-</option>
+              <option>O+</option><option>O-</option>
+            </select>
+          </label>
+          <label class="inline"><input type="checkbox" id="match-active" checked /> Active only</label>
+          <label class="inline"><input type="checkbox" id="match-willing" checked /> Willing only</label>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Email</th><th>Blood</th><th>Age</th><th>BMI</th><th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="match-table-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span class="muted">BloodLink • Community blood donation portal</span>
+  </footer>
+
+  <script type="module" src="admin.js"></script>
+</body>
+</html>

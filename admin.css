@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BloodLink Portal - About</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">BloodLink Portal</div>
+    <nav class="nav">
+      <a href="home.html">Home</a>
+      <a href="portal.html">Portal</a>
+      <a href="about.html" class="active">About</a>
+    </nav>
+    <div class="user-actions">
+      <span id="user-email" class="muted"></span>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="panel" style="margin: 20px auto; max-width: 800px;">
+      <div class="panel-head">
+        <h2>About This Project</h2>
+        <p class="muted">Academic initiative for blood donation management</p>
+      </div>
+      <div class="info-note">
+        <h4>🎓 College Project</h4>
+        <p class="muted" style="line-height: 1.8;">
+          BloodLink Portal is a college project developed to demonstrate a modern blood donation management system. 
+          Built with Firebase for real-time data management and authentication, this platform showcases how technology 
+          can streamline the coordination between blood donors and those in need.
+        </p>
+        <p class="muted" style="margin-top: 12px; line-height: 1.8;">
+          This project implements key concepts including user authentication, role-based access control (admin vs. donor), 
+          real-time database synchronization, and responsive web design. It serves as a practical example of full-stack 
+          web development using modern tools and frameworks.
+        </p>
+      </div>
+    </section>
+
+    <section class="info-grid container">
+      <article class="info-card">
+        <h3>Eligibility Criteria</h3>
+        <p class="muted">Age: 18-60 years old, healthy with no recent major illness. Minimum weight 50kg. Keep your profile updated with current weight, height, and medical conditions for accurate screening.</p>
+      </article>
+      <article class="info-card">
+        <h3>How It Works</h3>
+        <p class="muted">Create your account, complete your detailed profile with blood group and health info, then toggle "active" for 7 days when you're ready to donate. Admins can instantly see your availability.</p>
+      </article>
+      <article class="info-card">
+        <h3>Privacy & Safety</h3>
+        <p class="muted">Admins see only donor profiles; each donor controls their own data. All information is encrypted and stored securely in Firebase with strict access rules.</p>
+      </article>
+      <article class="info-card">
+        <h3>Active Status</h3>
+        <p class="muted">When you're ready to donate, mark yourself active for 7 days. This helps coordinators find available donors quickly during emergencies.</p>
+      </article>
+      <article class="info-card">
+        <h3>Health Tracking</h3>
+        <p class="muted">Record any health conditions, allergies, or medications. This ensures safe donations and helps medical staff prepare properly.</p>
+      </article>
+      <article class="info-card">
+        <h3>Community Impact</h3>
+        <p class="muted">Every donor profile makes the system more effective. Your willingness to donate can save lives during critical shortages.</p>
+      </article>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span class="muted">BloodLink • Community blood donation portal</span>
+  </footer>
+</body>
+</html>
